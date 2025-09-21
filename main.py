@@ -168,18 +168,34 @@ st.markdown("**Asisten AI untuk Analisis Bisnis Toko Anda**")
 with st.sidebar:
     st.header("⚙️ Settings & Configuration")
     
-    # Load API Key from environment
+    # Load API Key from environment with fallback
     google_api_key = os.getenv("GOOGLE_API_KEY")
+    
     if google_api_key:
         st.success("✅ Google AI API Key loaded from environment")
+        # Show masked API key for confirmation
+        masked_key = google_api_key[:8] + "*" * (len(google_api_key) - 12) + google_api_key[-4:] if len(google_api_key) > 12 else "*" * len(google_api_key)
+        st.info(f"🔑 Using API Key: {masked_key}")
     else:
-        st.error("❌ Please set GOOGLE_API_KEY in your .env file")
+        st.warning("⚠️ No API Key found in .env file")
+        st.markdown("**Fallback: Enter API Key manually**")
+        google_api_key = st.text_input(
+            "Google AI API Key", 
+            type="password", 
+            help="Enter your Google AI API key manually",
+            placeholder="Enter your API key here..."
+        )
+        
+        if google_api_key:
+            st.success("✅ API Key entered manually")
+        else:
+            st.error("❌ Please provide Google AI API Key to use AI features")
 
-    st.success("Click '🔄 Load Sample Data' button for demo")
+    # st.success("✅ Google AI API Key loaded from environment")
     
     st.markdown("---")
     
-    st.header("📊 Data Management")
+    st.header("click '🔄 Load Sample Data' button for demo")
     
     # Sample data option
     if st.button("🔄 Load Sample Data", help="Muat data contoh untuk testing"):
@@ -437,8 +453,10 @@ with tab3:
 with tab4:
     st.header("🤖 AI Business Assistant")
     
+    # Check API key availability
     if not google_api_key:
-        st.warning("🔑 Please enter your Google AI API key in the sidebar to use the AI assistant.")
+        st.warning("🔑 Please provide your Google AI API key in the sidebar to use the AI assistant.")
+        st.info("💡 You can either set it in your .env file or enter it manually in the sidebar.")
     elif st.session_state.products_df.empty:
         st.info("📊 Please add some product data first to get business insights from the AI assistant.")
     else:
@@ -645,7 +663,7 @@ with tab5:
     
     ## 🚀 **Getting Started**
     
-    ### 1. **Load Your Data**
+    ### **Load Your Data**
     Ada 3 cara untuk input data:
     
     #### **Option A: Sample Data** 
@@ -739,7 +757,15 @@ with tab5:
     - **Solution**: Pastikan sudah add/import data di tab "Data Entry"
     
     **Problem**: AI tidak merespon
-    - **Solution**: Check GOOGLE_API_KEY di .env file
+    - **Solution**: 
+      - Check GOOGLE_API_KEY di .env file
+      - Atau gunakan manual input di sidebar sebagai fallback
+      - Pastikan API key valid dan memiliki quota
+    
+    **Problem**: "No API Key found in .env file"
+    - **Solution**: 
+      - Buat file .env di root project dengan `GOOGLE_API_KEY=your_key`
+      - Atau gunakan manual input field di sidebar
     
     **Problem**: Chart tidak tampil
     - **Solution**: Pastikan data numeric valid (tidak ada text di kolom angka)
@@ -773,7 +799,7 @@ with tab5:
 st.markdown("---")
 st.markdown("""
 <div style='text-align: center; color: #666;'>
-    <p>🏪 AI Shop Analytics Assistant | Built with Streamlit & Google AI Created by Haniff for hacktiv8 Final Project</p>
+    <p>🏪 AI Shop Analytics Assistant | Built with Streamlit & Google AI by Haniff for Hactiv8 Final Project</p>
     <p><small>Developed to help small business owners make data-driven decisions</small></p>
 </div>
 """, unsafe_allow_html=True)
